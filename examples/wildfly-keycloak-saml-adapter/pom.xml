@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.jboss.intersmash.examples</groupId>
         <artifactId>intersmash-examples</artifactId>
-        <version>0.0.3-SNAPSHOT</version>
+        <version>0.0.5.Beta7-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -18,9 +18,9 @@
     <properties>
         <version.maven-war-plugin>3.3.2</version.maven-war-plugin>
         <!-- Wildfly default version -->
-        <version.wildfly-server>37.0.1.Final</version.wildfly-server>
+        <version.wildfly-server>42.0.0.Final</version.wildfly-server>
         <!-- WildFly Maven Plugin version -->
-        <wildfly-maven-plugin.version>5.1.1.Final</wildfly-maven-plugin.version>
+        <wildfly-maven-plugin.version>6.2.0.Final</wildfly-maven-plugin.version>
         <!-- Default WildFly `ee` BOMs version is set here and can be overridden for pulling the right BOM -->
         <bom.wildfly-ee.version>${version.wildfly-server}</bom.wildfly-ee.version>
         <!--
@@ -34,12 +34,12 @@
         -->
         <wildfly.feature-pack.location>org.wildfly:wildfly-galleon-pack:${version.wildfly-server}</wildfly.feature-pack.location>
         <wildfly.ee-feature-pack.location>org.wildfly:wildfly-ee-galleon-pack:${version.wildfly-server}</wildfly.ee-feature-pack.location>
-        <wildfly.cloud-feature-pack.location>org.wildfly.cloud:wildfly-cloud-galleon-pack:7.0.2.Final</wildfly.cloud-feature-pack.location>
+        <wildfly.cloud-feature-pack.location>org.wildfly.cloud:wildfly-cloud-galleon-pack:9.2.2.Final</wildfly.cloud-feature-pack.location>
 
         <!-- Keycloak SAML -->
         <keycloak-saml-adapter-galleon-pack.groupId>org.keycloak</keycloak-saml-adapter-galleon-pack.groupId>
         <keycloak-saml-adapter-galleon-pack.artifactId>keycloak-saml-adapter-galleon-pack</keycloak-saml-adapter-galleon-pack.artifactId>
-        <keycloak-saml-adapter-galleon-pack.version>26.0.7</keycloak-saml-adapter-galleon-pack.version>
+        <keycloak-saml-adapter-galleon-pack.version>26.8.2</keycloak-saml-adapter-galleon-pack.version>
     </properties>
 
     <dependencyManagement>
@@ -69,6 +69,7 @@
         <dependency>
             <groupId>jakarta.enterprise</groupId>
             <artifactId>jakarta.enterprise.cdi-api</artifactId>
+            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.wildfly.core</groupId>
@@ -89,7 +90,7 @@
         <dependency>
             <groupId>org.jboss.intersmash.test</groupId>
             <artifactId>deployments-provider</artifactId>
-            <version>0.0.3-SNAPSHOT</version>
+            <version>0.0.5.Beta7-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>
     </dependencies>

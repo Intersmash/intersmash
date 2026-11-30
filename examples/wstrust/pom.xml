@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.jboss.intersmash.examples</groupId>
         <artifactId>intersmash-examples</artifactId>
-        <version>0.0.3-SNAPSHOT</version>
+        <version>0.0.5.Beta7-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
     <artifactId>wstrust-parent</artifactId>
@@ -22,14 +22,14 @@
      </modules>
 
      <properties>
-         <version.resteasy-bom>6.2.6.Final</version.resteasy-bom>
-         <version.resteasy-client-api>6.2.6.Final</version.resteasy-client-api>
+         <version.resteasy-bom>7.0.5.Final</version.resteasy-bom>
+         <version.resteasy-client-api>7.0.5.Final</version.resteasy-client-api>
 
          <version.jakarta.inject-api>2.0.1</version.jakarta.inject-api>
-         <version.jakarta.jakartaee-api>10.0.0</version.jakarta.jakartaee-api>
+         <version.jakarta.jakartaee-api>11.0.0</version.jakarta.jakartaee-api>
 
-         <version.jbossws-cxf>7.0.0.Final</version.jbossws-cxf>
-         <version.org.apache.cxf>4.0.2</version.org.apache.cxf>
+         <version.jbossws-cxf>8.0.0.Final</version.jbossws-cxf>
+         <version.org.apache.cxf>4.1.9</version.org.apache.cxf>
          <version.org.glassfish.jaxb>4.0.4</version.org.glassfish.jaxb>
          <version.jaxb-api>2.4.0-b180830.0359</version.jaxb-api>
 
