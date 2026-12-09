@@ -12,6 +12,8 @@
     <name>Intersmash Testsuite: Integration tests</name>
 
     <properties>
+        <!-- Not published to Maven Central -->
+        <central.skipPublishing>true</central.skipPublishing>
         <!--
             By default, the following prop is set to community, stating that the test execution profile is using
             community images and deliverables
@@ -114,16 +116,6 @@
                 <configuration>
                     <skip>true</skip>
                 </configuration>
-            </plugin>
-            <plugin>
-                <groupId>org.sonatype.plugins</groupId>
-                <artifactId>nxrm3-maven-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>nexus-deploy</id>
-                        <phase>none</phase>
-                    </execution>
-                </executions>
             </plugin>
         </plugins>
     </build>
