@@ -39,7 +39,7 @@
         <connection>scm:git:git://github.com/Intersmash/intersmash.git</connection>
         <developerConnection>scm:git:ssh://github.com:Intersmash/intersmash.git</developerConnection>
         <url>http://github.com/Intersmash/intersmash/tree/main</url>
-        <tag>${nexus.staging.tag}</tag>
+        <tag>HEAD</tag>
     </scm>
 
     <modules>
@@ -103,10 +103,13 @@
         <version.maven>3.3.9</version.maven>
         <version.junit5.platform>1.7.0</version.junit5.platform>
         <version.assertj-core>3.24.2</version.assertj-core>
-        <!-- Repository Deployment Settings -->
-        <nexus.repository.staging>jbossqe-eap</nexus.repository.staging>
-        <nexus.repository.release>jbossqe-eap</nexus.repository.release>
-        <nexus.staging.tag>intersmash-${project.version}</nexus.staging.tag>
+        <!-- maven-release-plugin configuration: artifacts are published directly to Maven Central -->
+        <releaseProfiles>central-release</releaseProfiles>
+        <tagNameFormat>intersmash-@{project.version}</tagNameFormat>
+        <!-- Maven Central properties, see the central-release profile in jboss-parent -->
+        <central.deploymentName>intersmash-${project.version}</central.deploymentName>
+        <central.autoPublish>true</central.autoPublish>
+        <central.waitUntil>validated</central.waitUntil>
     </properties>
 
     <dependencyManagement>
