@@ -42,7 +42,7 @@
     <properties>
         <version.maven-war-plugin>3.3.2</version.maven-war-plugin>
 
-        <version.wildfly.feature-pack>42.0.0.Final</version.wildfly.feature-pack>
+        <version.wildfly.feature-pack>42.0.1.Final</version.wildfly.feature-pack>
     </properties>
 
     <dependencies>
