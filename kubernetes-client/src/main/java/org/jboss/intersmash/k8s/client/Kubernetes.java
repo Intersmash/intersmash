@@ -108,11 +108,11 @@ public class Kubernetes extends DefaultKubernetesClient {
 	public static Kubernetes get(String masterUrl, String namespace, String username, String password) {
 		Config kubeconfig = new ConfigBuilder()
 				.withMasterUrl(masterUrl)
-				.withTrustCerts(true)
 				.withNamespace(namespace)
 				.withUsername(username)
 				.withPassword(password).build();
 
+		setupTls(kubeconfig);
 		setupTimeouts(kubeconfig);
 
 		return get(kubeconfig);
@@ -121,10 +121,10 @@ public class Kubernetes extends DefaultKubernetesClient {
 	public static Kubernetes get(String masterUrl, String namespace, String token) {
 		Config kubeconfig = Config.empty();
 		kubeconfig.setMasterUrl(masterUrl);
-		kubeconfig.setTrustCerts(true);
 		kubeconfig.setNamespace(namespace);
 		kubeconfig.setOauthToken(token);
 
+		setupTls(kubeconfig);
 		setupTimeouts(kubeconfig);
 
 		return get(kubeconfig);
@@ -193,6 +193,26 @@ public class Kubernetes extends DefaultKubernetesClient {
 		return kubernetes;
 	}
 
+	/**
+	 * Applies the TLS settings used when connecting with a token or a username and password, see
+	 * {@link KubernetesConfig#isTlsInsecure()} and {@link KubernetesConfig#caCertFile()}.
+	 * <p>
+	 * When TLS verification is enabled and no CA certificate is configured, the JVM default trust store is used.
+	 *
+	 * @param config the client configuration to update
+	 */
+	static void setupTls(Config config) {
+		if (KubernetesConfig.isTlsInsecure()) {
+			config.setTrustCerts(true);
+		} else {
+			config.setTrustCerts(false);
+			final String caCertFile = KubernetesConfig.caCertFile();
+			if (StringUtils.isNotEmpty(caCertFile)) {
+				config.setCaCertFile(caCertFile);
+			}
+		}
+	}
+
 	private static void setupTimeouts(Config config) {
 		//___*** (ShipWright?)config.setBuildTimeout(10 * 60 * 1000);
 		config.setRequestTimeout(120_000);
@@ -214,6 +234,7 @@ public class Kubernetes extends DefaultKubernetesClient {
 				.append(newConfig.getPassword(), existingConfig.getPassword())
 				.append(newConfig.getOauthToken(), existingConfig.getOauthToken())
 				.append(newConfig.isTrustCerts(), existingConfig.isTrustCerts())
+				.append(newConfig.getCaCertFile(), existingConfig.getCaCertFile())
 				.isEquals();
 	}
 

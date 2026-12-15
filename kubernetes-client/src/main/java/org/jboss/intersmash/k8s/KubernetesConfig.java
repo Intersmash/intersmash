@@ -16,6 +16,7 @@
 package org.jboss.intersmash.k8s;
 
 import java.nio.file.Paths;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import cz.xtf.core.config.XTFConfig;
 import lombok.extern.slf4j.Slf4j;
@@ -42,6 +43,18 @@ public final class KubernetesConfig {
 	public static final String KUBERNETES_ROUTE_DOMAIN = "intersmash.kubernetes.route_domain";
 	public static final String KUBERNETES_PULL_SECRET = "intersmash.kubernetes.pullsecret";
 	public static final String KUBERNETES_NAMESPACE_PER_TESTCASE = "intersmash.kubernetes.namespace.per.testcase";
+	public static final String KUBERNETES_CA_CERT_FILE = "intersmash.kubernetes.ca.cert.file";
+	public static final String KUBERNETES_TLS_INSECURE = "intersmash.kubernetes.tls.insecure";
+
+	/**
+	 * Default of {@link #KUBERNETES_TLS_INSECURE}. It is {@code true} only to stay backwards compatible: verification of the
+	 * Kubernetes API server certificate is skipped unless explicitly requested.
+	 * <p>
+	 * TODO: flip to {@code false} in the next release, so that the API server certificate is verified by default.
+	 */
+	static final boolean DEFAULT_KUBERNETES_TLS_INSECURE = true;
+
+	private static final AtomicBoolean TLS_INSECURE_WARNING_LOGGED = new AtomicBoolean(false);
 
 	/**
 	 * Used only if intersmash.kubernetes.namespace.per.testcase=true - this property can configure its maximum length. This is useful
@@ -174,5 +187,38 @@ public final class KubernetesConfig {
 
 	public static String routeDomain() {
 		return XTFConfig.get(KUBERNETES_ROUTE_DOMAIN);
+	}
+
+	/**
+	 * @return path to a PEM file with the CA certificate(s) used to verify the Kubernetes API server, or {@code null} if not
+	 * configured. It is only used when TLS verification is enabled, see {@link #isTlsInsecure()}.
+	 */
+	public static String caCertFile() {
+		return XTFConfig.get(KUBERNETES_CA_CERT_FILE);
+	}
+
+	/**
+	 * Single decision point on whether the certificate of the Kubernetes API server must be left unverified, when connecting
+	 * with a token or with a username and password.
+	 * <p>
+	 * When verification is skipped a warning is logged, once per JVM.
+	 *
+	 * @return {@code true} if TLS verification must be skipped
+	 */
+	public static boolean isTlsInsecure() {
+		final String configured = XTFConfig.get(KUBERNETES_TLS_INSECURE);
+		final boolean insecure = configured == null ? DEFAULT_KUBERNETES_TLS_INSECURE : Boolean.parseBoolean(configured);
+		if (insecure && TLS_INSECURE_WARNING_LOGGED.compareAndSet(false, true)) {
+			if (configured == null) {
+				log.warn(
+						"The certificate of the Kubernetes API server is NOT verified. This is the default only in this release and will change: "
+								+ "set '{}' to a PEM file with the CA certificate, or '{}=true' to keep skipping the verification explicitly.",
+						KUBERNETES_CA_CERT_FILE, KUBERNETES_TLS_INSECURE);
+			} else {
+				log.warn("The certificate of the Kubernetes API server is NOT verified because '{}=true'.",
+						KUBERNETES_TLS_INSECURE);
+			}
+		}
+		return insecure;
 	}
 }

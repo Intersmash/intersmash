@@ -46,10 +46,24 @@ public class KubernetesClientBinary {
 		this.configPath = configPath;
 	}
 
+	/**
+	 * @deprecated {@code kubectl} has no {@code login} command, so this method always fails. It would also skip TLS
+	 * verification and expose the token in the process arguments. Instances returned by
+	 * {@link KubernetesClientBinaryManager} are already authenticated through a kubeconfig that only the current user can
+	 * read.
+	 */
+	@Deprecated(forRemoval = true)
 	public void login(String url, String token) {
 		this.execute("login", url, "--insecure-skip-tls-verify=true", "--token=" + token);
 	}
 
+	/**
+	 * @deprecated {@code kubectl} has no {@code login} command, so this method always fails. It would also skip TLS
+	 * verification and expose the password in the process arguments. Instances returned by
+	 * {@link KubernetesClientBinaryManager} are already authenticated through a kubeconfig that only the current user can
+	 * read.
+	 */
+	@Deprecated(forRemoval = true)
 	public void login(String url, String username, String password) {
 		this.execute("login", url, "--insecure-skip-tls-verify=true", "-u", username, "-p", password);
 	}
