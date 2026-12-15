@@ -20,8 +20,8 @@
 
      <properties>
          <version.jakarta.ws.rs-api>4.0.0</version.jakarta.ws.rs-api>
-         <version.resteasy-bom>7.0.5.Final</version.resteasy-bom>
-         <version.resteasy-client-api>7.0.5.Final</version.resteasy-client-api>
+         <version.resteasy-bom>7.0.7.Final</version.resteasy-bom>
+         <version.resteasy-client-api>7.0.7.Final</version.resteasy-client-api>
 
          <version.jakarta.inject-api>2.0.1</version.jakarta.inject-api>
          <version.jakarta.jakartaee-api>11.0.0</version.jakarta.jakartaee-api>
