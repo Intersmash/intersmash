@@ -20,7 +20,7 @@
         <!-- Wildfly default version -->
         <version.wildfly-server>42.0.1.Final</version.wildfly-server>
         <!-- WildFly Maven Plugin version -->
-        <wildfly-maven-plugin.version>6.2.0.Final</wildfly-maven-plugin.version>
+        <wildfly-maven-plugin.version>6.2.1.Final</wildfly-maven-plugin.version>
         <!-- Default WildFly `ee` BOMs version is set here and can be overridden for pulling the right BOM -->
         <bom.wildfly-ee.version>${version.wildfly-server}</bom.wildfly-ee.version>
         <!--
