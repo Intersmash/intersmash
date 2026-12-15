@@ -37,10 +37,10 @@ xtf.bm.namespace=intersmash-test-bm
 xtf.openshift.url=https://api.my-ocp-cluster:6443
 #xtf.openshift.admin.username=admin
 #xtf.openshift.admin.password=admin
-xtf.openshift.admin.token=sha256~PMKGVnVjkqhvfFtvUnZcX5Nj6jlJ6MUNnomXfFk7kOU
+xtf.openshift.admin.token=<ADMIN_TOKEN>
 #xtf.openshift.master.username=xpaasqe
 #xtf.openshift.master.password=xpaasqe
-xtf.openshift.master.token=sha256~VLz5aYr9x-YFSVOlTXvBk4CmfxLzSAg6cjT-WDFvJh8
+xtf.openshift.master.token=<MASTER_TOKEN>
 ```
 
 The user credentials properties are commented in the above example, as a token is provided.
