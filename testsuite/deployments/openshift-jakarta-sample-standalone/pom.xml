@@ -37,7 +37,7 @@
         -->
         <wildfly.feature-pack.location>org.wildfly:wildfly-galleon-pack:${version.wildfly-server}</wildfly.feature-pack.location>
         <wildfly.ee-feature-pack.location>org.wildfly:wildfly-ee-galleon-pack:${version.wildfly-server}</wildfly.ee-feature-pack.location>
-        <wildfly.cloud-feature-pack.location>org.wildfly.cloud:wildfly-cloud-galleon-pack:9.2.2.Final</wildfly.cloud-feature-pack.location>
+        <wildfly.cloud-feature-pack.location>org.wildfly.cloud:wildfly-cloud-galleon-pack:9.2.5.Final</wildfly.cloud-feature-pack.location>
         <!-- EE Channel coordinates -->
         <wildfly.ee-channel.groupId>org.wildfly.channels</wildfly.ee-channel.groupId>
         <wildfly.ee-channel.artifactId>wildfly</wildfly.ee-channel.artifactId>
