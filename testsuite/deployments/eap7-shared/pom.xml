@@ -4,7 +4,7 @@
     <parent>
         <groupId>org.jboss.intersmash.test</groupId>
         <artifactId>test-deployments</artifactId>
-        <version>0.0.5.Final</version>
+        <version>0.0.6.Final-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
     <packaging>pom</packaging>

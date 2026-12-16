@@ -4,7 +4,7 @@
 
     <groupId>org.jboss.intersmash</groupId>
     <artifactId>intersmash-parent</artifactId>
-    <version>0.0.5.Final</version>
+    <version>0.0.6.Final-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>Intersmash Parent: Aggregator</name>
@@ -39,7 +39,7 @@
         <connection>scm:git:git://github.com/Intersmash/intersmash.git</connection>
         <developerConnection>scm:git:ssh://github.com:Intersmash/intersmash.git</developerConnection>
         <url>http://github.com/Intersmash/intersmash/tree/main</url>
-        <tag>intermsash-0.0.5.Final</tag>
+        <tag>${nexus.staging.tag}</tag>
     </scm>
 
     <modules>
