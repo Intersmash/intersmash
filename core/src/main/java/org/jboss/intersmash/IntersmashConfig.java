@@ -142,9 +142,12 @@ public class IntersmashConfig {
 	private static final String PGSQL_IMAGE_URL = "intersmash.postgresql.image";
 
 	// MAVEN
-	private static final String MAVEN_PROXY_URL = "intersmash.maven.proxy.url";
-	private static final String MAVEN_PROXY_USERNAME = "intersmash.maven.proxy.username";
-	private static final String MAVEN_PROXY_PASSWORD = "intersmash.maven.proxy.password";
+	private static final String MAVEN_MIRROR_URL = "intersmash.maven.mirror.url";
+	private static final String MAVEN_MIRROR_ID = "intersmash.maven.mirror.id";
+	private static final String MAVEN_REPO_URL = "intersmash.maven.repo.url";
+	private static final String MAVEN_REPO_ID = "intersmash.maven.repo.id";
+	private static final String MAVEN_REPO_USERNAME = "intersmash.maven.repo.username";
+	private static final String MAVEN_REPO_PASSWORD = "intersmash.maven.repo.password";
 
 	public static boolean skipDeploy() {
 		return XTFConfig.get(SKIP_DEPLOY, "false").equals("true");
@@ -561,15 +564,27 @@ public class IntersmashConfig {
 		return XTFConfig.get(OPENSHIFT_AI_OPERATOR_VERSION);
 	}
 
-	public static String mavenProxyUrl() {
-		return XTFConfig.get(MAVEN_PROXY_URL);
+	public static String mavenMirrorUrl() {
+		return XTFConfig.get(MAVEN_MIRROR_URL);
 	}
 
-	public static String mavenProxyUsername() {
-		return XTFConfig.get(MAVEN_PROXY_USERNAME);
+	public static String mavenMirrorId() {
+		return XTFConfig.get(MAVEN_MIRROR_ID);
 	}
 
-	public static String mavenProxyPassword() {
-		return XTFConfig.get(MAVEN_PROXY_PASSWORD);
+	public static String mavenRepoUrl() {
+		return XTFConfig.get(MAVEN_REPO_URL);
+	}
+
+	public static String mavenRepoId() {
+		return XTFConfig.get(MAVEN_REPO_ID);
+	}
+
+	public static String mavenRepoUsername() {
+		return XTFConfig.get(MAVEN_REPO_USERNAME);
+	}
+
+	public static String mavenRepoPassword() {
+		return XTFConfig.get(MAVEN_REPO_PASSWORD);
 	}
 }
