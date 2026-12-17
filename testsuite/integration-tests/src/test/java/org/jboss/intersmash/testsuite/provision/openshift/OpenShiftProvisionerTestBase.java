@@ -323,9 +323,7 @@ public class OpenShiftProvisionerTestBase {
 
 				final String deploymentRelativePath = "testsuite/deployments/openshift-jakarta-sample-standalone/";
 				// let's add configurable deployment additional args:
-				// TODO - the `-Dmaven.wagon.http.ssl.insecure=true` property in the next line is a workaround
-				//  and should be removed once Intersmash will run on OCP 4.8, which allows for importing custom CA
-				String mavenAdditionalArgs = " -f " + deploymentRelativePath + "pom.xml -Dmaven.wagon.http.ssl.insecure=true";
+				String mavenAdditionalArgs = " -f " + deploymentRelativePath + "pom.xml";
 				mavenAdditionalArgs = mavenAdditionalArgs.concat(generateAdditionalMavenArgs());
 				// let's pass the profile for building the deployment too...
 				mavenAdditionalArgs = mavenAdditionalArgs.concat(

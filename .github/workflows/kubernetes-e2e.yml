@@ -24,7 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         kubernetes: [v1.35.2]
-        java-version: ['17','21']
+        java-version: ['17','21','25']
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -63,6 +63,54 @@ jobs:
           set +x
       - name: Pre-fetch dependencies
         run: mvn clean install -T 1C -pl kubernetes-client,core,provisioners,testsuite,testsuite/deployments,testsuite/deployments/deployments-provider -am --batch-mode -Dmaven.repo.local=./local-repo -DskipTests -Daether.dependencyCollector.impl=bf
+      - name: Verify token authentication with TLS verification enabled
+        # Covers the code paths used with a token (fabric8 client and the kubectl binary client) while the API server
+        # certificate is verified, which the minikube client-certificate based run below does not exercise.
+        # The token is never put on a command line: it is masked and handed over through a 0600 properties file.
+        run: |
+          set -eo pipefail
+          umask 077
+          WORK_DIR="$(mktemp -d -p "${RUNNER_TEMP}")"
+          trap 'rm -rf "${WORK_DIR}"' EXIT
+
+          kubectl create serviceaccount intersmash-ci -n default
+          kubectl create clusterrolebinding intersmash-ci --clusterrole=cluster-admin --serviceaccount=default:intersmash-ci
+          TOKEN="$(kubectl create token intersmash-ci -n default --duration=1h)"
+          echo "::add-mask::${TOKEN}"
+
+          # A well-formed PEM CA that did NOT sign the API server certificate
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=intersmash-wrong-ca" \
+            -keyout "${WORK_DIR}/wrong-ca.key" -out "${WORK_DIR}/wrong-ca.crt"
+
+          write_properties() { # $1: CA certificate file
+            printf '%s\n' \
+              "intersmash.kubernetes.master.token=${TOKEN}" \
+              "intersmash.kubernetes.tls.insecure=false" \
+              "intersmash.kubernetes.ca.cert.file=$1" > "${WORK_DIR}/token-test.properties"
+          }
+
+          run_tests() {
+            mvn test -e --batch-mode -Dmaven.repo.local=./local-repo -pl testsuite/integration-tests -Pts.k8s \
+              -Dtest=KubernetesTokenAuthenticationTest \
+              -Dxtf.test_properties.path="${WORK_DIR}/token-test.properties" \
+              -Dintersmash.kubernetes.url=https://$(minikube ip):8443 \
+              -Dintersmash.kubernetes.namespace=test-k8s-1 2>&1 | tee "${WORK_DIR}/mvn.log"
+          }
+
+          echo "::group::Right CA: must connect"
+          write_properties "${HOME}/.minikube/ca.crt"
+          run_tests
+          grep -q "Tests run: 2, Failures: 0, Errors: 0, Skipped: 0" "${WORK_DIR}/mvn.log"
+          echo "::endgroup::"
+
+          echo "::group::Wrong CA: must be rejected because of the certificate"
+          write_properties "${WORK_DIR}/wrong-ca.crt"
+          if run_tests; then
+            echo "::error::Connection succeeded with a CA that did not sign the API server certificate"
+            exit 1
+          fi
+          grep -Eq "SSLHandshakeException|PKIX path building failed|x509: certificate signed by unknown authority" "${WORK_DIR}/mvn.log"
+          echo "::endgroup::"
       - name: Run Integration Tests
         run: |
           mvn test -e --batch-mode -fae -Dmaven.repo.local=./local-repo -pl testsuite/integration-tests -Pts.k8s \
