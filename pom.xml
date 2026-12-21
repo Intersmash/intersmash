@@ -519,6 +519,33 @@
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>ban-mutable-repositories</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <bannedRepositories>
+                                    <bannedRepositories>
+                                        <bannedRepository>https://repository.jboss.org/nexus/content/repositories/snapshots*</bannedRepository>
+                                        <bannedRepository>https://maven.repository.redhat.com/earlyaccess/*</bannedRepository>
+                                    </bannedRepositories>
+                                    <bannedPluginRepositories>
+                                        <bannedPluginRepository>https://repository.jboss.org/nexus/content/repositories/snapshots*</bannedPluginRepository>
+                                        <bannedPluginRepository>https://maven.repository.redhat.com/earlyaccess/*</bannedPluginRepository>
+                                    </bannedPluginRepositories>
+                                </bannedRepositories>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-clean-plugin</artifactId>
                 <configuration>
                     <filesets>
@@ -582,6 +609,73 @@
                 <module>examples</module>
             </modules>
         </profile>
+        <profile>
+            <!--
+                Opt-in: resolves artifacts from the mutable JBoss snapshots repository.
+                Never enable this for builds whose output is trusted or released.
+            -->
+            <id>ts.maven.snapshot-repositories</id>
+            <properties>
+                <!-- the banned repositories enforcer rule must not block this explicit opt-in -->
+                <enforcer.skip>true</enforcer.skip>
+            </properties>
+            <repositories>
+                <repository>
+                    <id>jboss-snapshots-repository</id>
+                    <name>JBoss Snapshots Repository</name>
+                    <url>https://repository.jboss.org/nexus/content/repositories/snapshots</url>
+                    <snapshots>
+                        <enabled>true</enabled>
+                        <updatePolicy>daily</updatePolicy>
+                        <checksumPolicy>fail</checksumPolicy>
+                    </snapshots>
+                    <releases>
+                        <enabled>false</enabled>
+                    </releases>
+                </repository>
+            </repositories>
+        </profile>
+        <profile>
+            <!--
+                Opt-in: resolves artifacts and plugins from the Red Hat Early Access repository,
+                which is required by the EAP 8.2 and EAP XP 7 (Alpha/Beta) profiles. Releases only.
+            -->
+            <id>ts.maven.early-access-repositories</id>
+            <properties>
+                <!-- the banned repositories enforcer rule must not block this explicit opt-in -->
+                <enforcer.skip>true</enforcer.skip>
+            </properties>
+            <repositories>
+                <repository>
+                    <id>redhat-ea-maven-repository</id>
+                    <name>Red Hat Early Access Maven Repository</name>
+                    <url>https://maven.repository.redhat.com/earlyaccess/all/</url>
+                    <releases>
+                        <enabled>true</enabled>
+                        <updatePolicy>never</updatePolicy>
+                        <checksumPolicy>fail</checksumPolicy>
+                    </releases>
+                    <snapshots>
+                        <enabled>false</enabled>
+                    </snapshots>
+                    <layout>default</layout>
+                </repository>
+            </repositories>
+            <pluginRepositories>
+                <pluginRepository>
+                    <id>redhat-ea-maven-repository</id>
+                    <name>Red Hat Early Access Maven Repository</name>
+                    <url>https://maven.repository.redhat.com/earlyaccess/all/</url>
+                    <releases>
+                        <enabled>true</enabled>
+                        <checksumPolicy>fail</checksumPolicy>
+                    </releases>
+                    <snapshots>
+                        <enabled>false</enabled>
+                    </snapshots>
+                </pluginRepository>
+            </pluginRepositories>
+        </profile>
     </profiles>
 
     <repositories>
@@ -594,6 +688,7 @@
             </snapshots>
             <releases>
                 <enabled>true</enabled>
+                <checksumPolicy>fail</checksumPolicy>
             </releases>
         </repository>
         <repository>
@@ -605,33 +700,8 @@
             </snapshots>
             <releases>
                 <enabled>true</enabled>
+                <checksumPolicy>fail</checksumPolicy>
             </releases>
-        </repository>
-        <repository>
-            <id>jboss-snapshots-repository</id>
-            <name>JBoss Snapshots Repository</name>
-            <url>https://repository.jboss.org/nexus/content/repositories/snapshots</url>
-            <snapshots>
-                <enabled>true</enabled>
-                <updatePolicy>always</updatePolicy>
-            </snapshots>
-            <releases>
-                <enabled>false</enabled>
-            </releases>
-        </repository>
-        <repository>
-            <id>redhat-ea-maven-repository</id>
-            <name>Red Hat Early Access Maven Repository</name>
-            <url>https://maven.repository.redhat.com/earlyaccess/all/</url>
-            <releases>
-                <enabled>true</enabled>
-                <updatePolicy>never</updatePolicy>
-            </releases>
-            <snapshots>
-                <enabled>true</enabled>
-                <updatePolicy>never</updatePolicy>
-            </snapshots>
-            <layout>default</layout>
         </repository>
     </repositories>
 
@@ -645,18 +715,8 @@
             </snapshots>
             <releases>
                 <enabled>true</enabled>
+                <checksumPolicy>fail</checksumPolicy>
             </releases>
-        </pluginRepository>
-        <pluginRepository>
-            <id>redhat-ea-maven-repository</id>
-            <name>Red Hat Early Access Maven Repository</name>
-            <url>https://maven.repository.redhat.com/earlyaccess/all/</url>
-            <releases>
-                <enabled>true</enabled>
-            </releases>
-            <snapshots>
-                <enabled>true</enabled>
-            </snapshots>
         </pluginRepository>
     </pluginRepositories>
 

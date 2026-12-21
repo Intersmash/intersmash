@@ -150,6 +150,14 @@ or the `ts.eapxp-stream.xp6` profile, e.g.:
 mvn test -pl testsuite/ -Pts.execution-profile.prod -Pts.wildfly.target-distribution.eapxp -Pts.eapxp-stream.xp6
 ```
 
+The Red Hat Early Access and JBoss snapshots Maven repositories are not enabled by default, because they are mutable. 
+Pre-release streams (e.g. `ts.eap-stream.82` or `ts.eapxp-stream.xp7`) may need artifacts from them: enable the 
+`ts.maven.early-access-repositories` and/or `ts.maven.snapshot-repositories` profiles explicitly when required, e.g.:
+
+```shell
+mvn test -pl testsuite/ -Pts.execution-profile.prod -Pts.wildfly.target-distribution.eap -Pts.eap-stream.82 -Pts.maven.early-access-repositories
+```
+
 * Run Kubernetes integration tests:
 ```shell
 mvn test -pl testsuite/ -Pts.execution-profile.community -Pts.k8s 
