@@ -38,16 +38,29 @@ jobs:
           start args: "--memory='4gb' --cpus='2'"
       - name: Install operator-sdk
         run: |
-          set -x
+          set -eo pipefail
           #
           # operator-sdk must be installed manually on K8s
           #
-          export ARCH=$(case $(uname -m) in x86_64) echo -n amd64 ;; aarch64) echo -n arm64 ;; *) echo -n $(uname -m) ;; esac)
-          export OS=$(uname | awk '{print tolower($0)}')
-          export OPERATOR_SDK_DL_URL=https://github.com/operator-framework/operator-sdk/releases/download/v1.41.1
-          curl -LO ${OPERATOR_SDK_DL_URL}/operator-sdk_${OS}_${ARCH}
-          chmod +x operator-sdk_${OS}_${ARCH} && sudo mv operator-sdk_${OS}_${ARCH} /usr/local/bin/operator-sdk
-          operator-sdk olm install
+          ARCH=$(case $(uname -m) in x86_64) echo -n amd64 ;; aarch64) echo -n arm64 ;; *) echo -n $(uname -m) ;; esac)
+          OS=$(uname | awk '{print tolower($0)}')
+          OPERATOR_SDK_VERSION=v1.41.1
+          OPERATOR_SDK_DL_URL="https://github.com/operator-framework/operator-sdk/releases/download/${OPERATOR_SDK_VERSION}"
+          BINARY_NAME="operator-sdk_${OS}_${ARCH}"
+
+          WORK_DIR="$(mktemp -d -p "${RUNNER_TEMP}")"
+          trap 'rm -rf "${WORK_DIR}"' EXIT
+
+          curl --fail --proto '=https' --tlsv1.2 -sSL -o "${WORK_DIR}/${BINARY_NAME}" "${OPERATOR_SDK_DL_URL}/${BINARY_NAME}"
+          curl --fail --proto '=https' --tlsv1.2 -sSL -o "${WORK_DIR}/checksums.txt" "${OPERATOR_SDK_DL_URL}/checksums.txt"
+
+          (cd "${WORK_DIR}" && grep "${BINARY_NAME}\$" checksums.txt | sha256sum -c -)
+
+          mkdir -p "${RUNNER_TEMP}/bin"
+          install -m 0755 "${WORK_DIR}/${BINARY_NAME}" "${RUNNER_TEMP}/bin/operator-sdk"
+          echo "${RUNNER_TEMP}/bin" >> $GITHUB_PATH
+
+          "${RUNNER_TEMP}/bin/operator-sdk" olm install --version=v0.31.0 --timeout=3m
       - name: Mirror hyperfoil kube-rbac-proxy image needed by Hyperfoil
         run: minikube ssh "docker pull registry.k8s.io/kubebuilder/kube-rbac-proxy:v0.15.0 && docker tag registry.k8s.io/kubebuilder/kube-rbac-proxy:v0.15.0 gcr.io/kubebuilder/kube-rbac-proxy:v0.15.0"
       - name: Set up JDK ${{ matrix.java-version }}
