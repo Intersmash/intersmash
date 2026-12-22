@@ -54,52 +54,74 @@ public final class GitUtil {
 	}
 
 	public static GitProject cloneRepository(Path target, String url, String branch) {
-		return cloneRepository(target, url, null, null, branch);
+		return cloneRepository(target, url, null, null, branch, null);
+	}
+
+	public static GitProject cloneRepositoryAndVerify(Path target, String url, String branch, String expectedSha) {
+		return cloneRepository(target, url, null, null, branch, expectedSha);
 	}
 
 	public static GitProject cloneRepository(Path target, String url, String username, String password) {
-		return cloneRepository(target, url, username, password, "master");
+		return cloneRepository(target, url, username, password, "master", null);
 	}
 
 	public static GitProject cloneRepository(Path target, String url, String username, String password, String branch) {
-		if (Files.exists(target)) {
-			try {
-				FileUtils.deleteDirectory(target.toFile());
-			} catch (IOException e) {
-				LOGGER.warn("Unable to delete directory", e);
-			}
-		}
+		return cloneRepository(target, url, username, password, branch, null);
+	}
 
-		//CloneCommand cloneCommand = Git.cloneRepository().setURI(url).setDirectory(target.toFile());
-		CloneCommand cloneCommand = Git.cloneRepository().setBranch(branch).setURI(url).setDirectory(target.toFile())
-				.setTimeout(120_000);
+	public static GitProject cloneRepository(Path target, String url, String username, String password, String branch,
+			String expectedSha) {
+		boolean isSha = branch != null && branch.matches("^[0-9a-fA-F]{40}$");
 
 		CredentialsProvider credentials = null;
 		if (username != null && password != null) {
 			credentials = new UsernamePasswordCredentialsProvider(username, password);
-			cloneCommand = cloneCommand.setCredentialsProvider(credentials);
 		}
 		try {
 			Git git = null;
 			int RETRIES = 5;
 			int RETRY_INTERVAL = 10;
 			for (int i = 0; i < RETRIES; i++) {
+				if (Files.exists(target)) {
+					try {
+						FileUtils.deleteDirectory(target.toFile());
+					} catch (IOException e) {
+						LOGGER.warn("Unable to delete directory", e);
+					}
+				}
+				CloneCommand cloneCommand = Git.cloneRepository().setURI(url).setDirectory(target.toFile())
+						.setTimeout(120_000);
+				if (!isSha && StringUtils.isNotBlank(branch)) {
+					cloneCommand = cloneCommand.setBranch(branch);
+				}
+				if (credentials != null) {
+					cloneCommand = cloneCommand.setCredentialsProvider(credentials);
+				}
 				try {
 					git = cloneCommand.call();
 					break;
 				} catch (Exception e) {
-					log.error("Cloning git repo failed. Retry " + i, e);
+					LOGGER.error("Cloning git repo failed. Retry " + i, e);
 				}
 				Waiters.sleep(TimeUnit.SECONDS, RETRY_INTERVAL);
 			}
 			Assertions.assertThat(git).as("Unable to clone the repo").isNotNull();
 
-			if (StringUtils.isNotBlank(branch)) {
+			if (isSha) {
 				git.checkout().setName(branch).call();
 			}
 
+			String headSha = git.getRepository().findRef("HEAD").getObjectId().getName();
+			if (StringUtils.isNotBlank(expectedSha)) {
+				Assertions.assertThat(headSha).as("HEAD commit SHA does not match expected commit SHA: %s", expectedSha)
+						.isEqualToIgnoringCase(expectedSha);
+			} else if (isSha) {
+				Assertions.assertThat(headSha).as("HEAD commit SHA does not match expected commit SHA: %s", branch)
+						.isEqualToIgnoringCase(branch);
+			}
+
 			return new GitProject(target, git, credentials);
-		} catch (GitAPIException ex) {
+		} catch (GitAPIException | IOException ex) {
 			throw new RuntimeException("Unable to clone git repository", ex);
 		}
 	}

@@ -93,7 +93,7 @@ public class OpenShiftProvisionerTestBase {
 	static final String TEST_REF = IntersmashConfig.deploymentsRepositoryRef();
 
 	static final String EAP7_TEST_APP_REPO = "https://github.com/openshift/openshift-jee-sample.git";
-	static final String EAP7_TEST_APP_REF = "master";
+	static final String EAP7_TEST_APP_REF = "9fb5ae44b7b3facf04bbd79fcd0a14f7b61e3eda";
 
 	@Deprecated(since = "0.0.2")
 	static RhSsoTemplateOpenShiftApplication getHttpsRhSso() {
