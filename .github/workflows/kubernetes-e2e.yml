@@ -10,6 +10,9 @@ on:
       - 'docs/**'
       - '**.md'
 
+permissions:
+  contents: read
+
 concurrency:
   # Only run once for latest commit per ref and cancel other (previous) runs.
   group: ci-e2e-intersmash-${{ github.ref }}
@@ -29,7 +32,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
       - name: Setup Minikube
-        uses: manusa/actions-setup-minikube@v2.19.0
+        uses: manusa/actions-setup-minikube@001b9f30165b2a875b835ec5183ced75b94bc269 # v2.19.0
         with:
           driver: docker
           minikube version: 'v1.38.1'
