@@ -93,7 +93,7 @@ public class OpenShiftProvisionerTestBase {
 	static final String TEST_REF = IntersmashConfig.deploymentsRepositoryRef();
 
 	static final String EAP7_TEST_APP_REPO = "https://github.com/openshift/openshift-jee-sample.git";
-	static final String EAP7_TEST_APP_REF = "master";
+	static final String EAP7_TEST_APP_REF = "9fb5ae44b7b3facf04bbd79fcd0a14f7b61e3eda";
 
 	@Deprecated(since = "0.0.2")
 	static RhSsoTemplateOpenShiftApplication getHttpsRhSso() {
@@ -323,9 +323,7 @@ public class OpenShiftProvisionerTestBase {
 
 				final String deploymentRelativePath = "testsuite/deployments/openshift-jakarta-sample-standalone/";
 				// let's add configurable deployment additional args:
-				// TODO - the `-Dmaven.wagon.http.ssl.insecure=true` property in the next line is a workaround
-				//  and should be removed once Intersmash will run on OCP 4.8, which allows for importing custom CA
-				String mavenAdditionalArgs = " -f " + deploymentRelativePath + "pom.xml -Dmaven.wagon.http.ssl.insecure=true";
+				String mavenAdditionalArgs = " -f " + deploymentRelativePath + "pom.xml";
 				mavenAdditionalArgs = mavenAdditionalArgs.concat(generateAdditionalMavenArgs());
 				// let's pass the profile for building the deployment too...
 				mavenAdditionalArgs = mavenAdditionalArgs.concat(

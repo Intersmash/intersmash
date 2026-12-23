@@ -28,6 +28,6 @@ jobs:
           mvn -version
           java -version
       - name: Build repository
-        run: mvn clean install -T 1C -U -B -DskipTests -Daether.dependencyCollector.impl=bf
+        run: mvn clean install -T 1C -B -DskipTests -Daether.dependencyCollector.impl=bf
       - name: Run smoke tests
         run: mvn test -B -pl testsuite/deployments/deployments-provider,kubernetes-client,core,provisioners

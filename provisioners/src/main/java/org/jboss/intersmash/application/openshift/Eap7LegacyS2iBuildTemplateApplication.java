@@ -41,7 +41,7 @@ import io.fabric8.kubernetes.api.model.EnvVar;
 public interface Eap7LegacyS2iBuildTemplateApplication extends TemplateApplication, HasEnvVars {
 
 	/**
-	 * Defaults to https://raw.githubusercontent.com/jboss-container-images/jboss-eap-openshift-templates/master/eap-s2i-build.yaml template
+	 * Defaults to https://raw.githubusercontent.com/jboss-container-images/jboss-eap-openshift-templates/9154dd28fbd34125adf426c25ee09238e2842da5/eap-s2i-build.yaml template
 	 * @return eap-s2i-build template name
 	 */
 	@Override

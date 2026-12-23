@@ -60,8 +60,8 @@ public class Eap7TemplateProvisioner implements OpenShiftTemplateProvisioner {
 			throw new IllegalStateException("Unsupported JDK version: " + eapJdk);
 		}
 		// E.g.:
-		// https://raw.githubusercontent.com/jboss-container-images/jboss-eap-openshift-templates/eap74/templates/eap74-basic-s2i.json
-		// https://raw.githubusercontent.com/jboss-container-images/jboss-eap-openshift-templates/eap74/templates/eap74-https-s2i.json
+		// https://raw.githubusercontent.com/jboss-container-images/jboss-eap-openshift-templates/1e1bf731c8e04b13fc14975cd5aed3b9293c343f/templates/eap74-basic-s2i.json
+		// https://raw.githubusercontent.com/jboss-container-images/jboss-eap-openshift-templates/1e1bf731c8e04b13fc14975cd5aed3b9293c343f/templates/eap74-https-s2i.json
 		return String.format("%s-%s-s2i", eapProductCode, openShiftTemplate.getLabel());
 	}
 

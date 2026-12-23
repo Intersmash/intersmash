@@ -90,6 +90,10 @@ public abstract class KeycloakOperatorProvisioner<C extends NamespacedKubernetes
 		// deploy using environment variables in Keycloak Operator Subscription
 		subscribe();
 
+		// Remove Keycloak/KeycloakRealmImport resources left over by previous (e.g. interrupted) runs: namespace
+		// cleaning doesn't remove custom resources, and creating a resource that already exists fails with HTTP 409
+		removeLeftoverCustomResources();
+
 		// Custom Keycloak image to be used: overrides the Keycloak image at the Keycloak level: just this Keycloak
 		// instance will be spun out of this image
 		if (!Strings.isNullOrEmpty(IntersmashConfig.keycloakImageURL())) {
@@ -148,6 +152,24 @@ public abstract class KeycloakOperatorProvisioner<C extends NamespacedKubernetes
 			new SimpleWaiter(
 					() -> Https.getCode(getURL().toExternalForm()) != 503)
 					.reason("Wait until the route is ready to serve.");
+		}
+	}
+
+	/**
+	 * Deletes all the {@link KeycloakRealmImport} and {@link Keycloak} resources in the current namespace, equivalent
+	 * to {@code oc delete keycloakrealmimports,keycloaks --all}, and waits until they're gone.
+	 * Must be called after {@link #subscribe()}, since the related CRDs must be defined on the cluster.
+	 */
+	private void removeLeftoverCustomResources() {
+		if (!keycloakRealmImportClient().list().getItems().isEmpty()) {
+			keycloakRealmImportClient().withPropagationPolicy(DeletionPropagation.FOREGROUND).delete();
+			new SimpleWaiter(() -> keycloakRealmImportClient().list().getItems().isEmpty())
+					.reason("Wait for leftover KeycloakRealmImport instances to be deleted.").level(Level.DEBUG).waitFor();
+		}
+		if (!keycloakClient().list().getItems().isEmpty()) {
+			keycloakClient().withPropagationPolicy(DeletionPropagation.FOREGROUND).delete();
+			new SimpleWaiter(() -> keycloakClient().list().getItems().isEmpty())
+					.reason("Wait for leftover Keycloak instances to be deleted.").level(Level.DEBUG).waitFor();
 		}
 	}
 

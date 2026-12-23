@@ -39,7 +39,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class Eap7LegacyS2iBuildTemplateProvisioner implements OpenShiftProvisioner<Eap7LegacyS2iBuildTemplateApplication> {
 	// we can parametrize this one once required, but its location should be static
-	private String EAP_S2I_BUILD = "https://raw.githubusercontent.com/jboss-container-images/jboss-eap-openshift-templates/master/eap-s2i-build.yaml";
+	private String EAP_S2I_BUILD = "https://raw.githubusercontent.com/jboss-container-images/jboss-eap-openshift-templates/9154dd28fbd34125adf426c25ee09238e2842da5/eap-s2i-build.yaml";
 	private KubernetesList deployedResources;
 	private Eap7LegacyS2iBuildTemplateApplication application;
 	private FailFastCheck ffCheck = () -> false;
